@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Учёт налички и ревизия</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #aab4c7;
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --blue: #3b82f6;
+      --blue2: #06b6d4;
+      --orange: #f59e0b;
+      --orange2: #ea580c;
+      --shadow: 0 15px 40px rgba(0, 0, 0, 0.28);
+      --radius: 22px;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(59,130,246,0.22), transparent 30%),
+        radial-gradient(circle at top right, rgba(6,182,212,0.18), transparent 30%),
+        linear-gradient(180deg, #09111f 0%, #0b1220 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .login-wrap {
+      min-height: calc(100vh - 32px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .login-title {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .login-subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: #dbe7ff;
+      font-weight: 700;
+    }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"],
+    input[type="number"],
+    input[type="month"] {
+      width: 100%;
+      height: 56px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(9, 17, 31, 0.75);
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 0 16px;
+      outline: none;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    input[disabled] {
+      opacity: 0.8;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .login-btn,
+    .logout-btn,
+    .btn {
+      width: 100%;
+      border: none;
+      height: 54px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+    }
+
+    .login-btn,
+    .btn-save {
+      background: linear-gradient(135deg, var(--green), var(--green-dark));
+    }
+
+    .btn-clear,
+    .logout-btn {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+    }
+
+    .btn-orange {
+      background: linear-gradient(135deg, var(--orange), var(--orange2));
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, var(--blue), var(--blue2));
+    }
+
+    .btn-dark {
+      background: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+    }
+
+    .login-error {
+      margin-top: 10px;
+      color: #fda4af;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 18px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(59,130,246,0.22), rgba(6,182,212,0.12));
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: var(--shadow);
+      border-radius: 28px;
+      padding: 18px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(14px);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .status-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .status,
+    .role-badge {
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .status {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .role-badge {
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.30);
+    }
+
+    .logout-btn {
+      width: auto;
+      padding: 0 16px;
+      height: 44px;
+      border-radius: 14px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      position: sticky;
+      top: 16px;
+    }
+
+    .sidebar-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .sidebar-menu {
+      display: grid;
+      gap: 10px;
+    }
+
+    .sidebar-btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: left;
+      font-size: 16px;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      transition: 0.2s ease;
+    }
+
+    .sidebar-btn.active {
+      background: linear-gradient(135deg, var(--green), #14b8a6);
+      box-shadow: 0 12px 30px rgba(34,197,94,0.25);
+    }
+
+    .section-screen {
+      display: none;
+    }
+
+    .section-screen.active {
+      display: block;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--green), #14b8a6);
+      box-shadow: 0 12px 30px rgba(34,197,94,0.25);
+    }
+
+    .main-block {
+      display: none;
+    }
+
+    .main-block.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+
+    .card,
+    .revision-box,
+    .admin-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .point-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .point-name,
+    .revision-title,
+    .admin-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .admin-toggle-wrap {
+      margin-bottom: 18px;
+    }
+
+    .admin-toggle-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 16px 18px;
+      text-align: left;
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(59,130,246,0.22), rgba(6,182,212,0.14));
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: var(--shadow);
+    }
+
+    .admin-box {
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .admin-box.collapsed {
+      display: none;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .point-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      border: none;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+    }
+
+    .input-wrap {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .sign-toggle {
+      height: 58px;
+      border: none;
+      border-radius: 16px;
+      font-size: 26px;
+      font-weight: 900;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--blue), var(--blue2));
+      box-shadow: 0 10px 24px rgba(59,130,246,0.22);
+    }
+
+    .input-box {
+      position: relative;
+    }
+
+    .currency {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .money-input {
+      width: 100%;
+      height: 58px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(9, 17, 31, 0.75);
+      color: white;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 0 16px 0 40px;
+      outline: none;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .money-input::-webkit-outer-spin-button,
+    .money-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .total-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.20), rgba(6,182,212,0.14));
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .total-label {
+      color: #dbeafe;
+      font-size: 14px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .total-value {
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .mini-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .mini-title {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .mini-value {
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .popup-toggle {
+      margin-top: 16px;
+    }
+
+    .popup-box {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .popup-box.hidden {
+      display: none !important;
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .month-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .month-card .label {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .month-card .value {
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .archive-title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .archive-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .archive-list {
+      display: grid;
+      gap: 10px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .archive-item {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .archive-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .archive-time {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .archive-middle {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .archive-sum {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .archive-sum.minus { color: #fda4af; }
+    .archive-sum.plus { color: #86efac; }
+
+    .archive-delete {
+      border: none;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+    }
+
+    .archive-empty {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .danger-row {
+      margin-top: 14px;
+    }
+
+    .danger-btn {
+      width: 100%;
+      border: none;
+      height: 50px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+    }
+
+    .rev-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .employee-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .employee-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .employee-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .employee-name {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .employee-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .pill.red {
+      color: #fecaca;
+      border-color: rgba(239,68,68,0.4);
+      background: rgba(239,68,68,0.12);
+    }
+
+    .employee-actions {
+      display: grid;
+      grid-template-columns: 1fr 160px 140px;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .daily-stats-wrap {
+      margin-top: 14px;
+    }
+
+    .daily-stats-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #dbeafe;
+    }
+
+    .daily-stats-list {
+      display: grid;
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .daily-stat-item {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .daily-stat-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .daily-stat-date {
+      font-size: 15px;
+      font-weight: 800;
+      color: white;
+      text-transform: capitalize;
+    }
+
+    .daily-stat-count {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .daily-stat-values {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .daily-stat-box {
+      background: rgba(9,17,31,0.45);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .daily-stat-box .label {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .daily-stat-box .value {
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .manager-toggle-btn {
+      width: 100%;
+      margin-top: 14px;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 16px;
+      text-align: left;
+      font-size: 16px;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(234,88,12,0.14));
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .manager-box {
+      margin-top: 14px;
+      padding: 14px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .manager-box.collapsed {
+      display: none;
+    }
+
+    .manager-box-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .rev-summary-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .employee-actions,
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .month-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .daily-stat-values {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .sidebar-menu {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .grid,
+      .revision-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .btn-row,
+      .btn-row-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .title,
+      .login-title {
+        font-size: 24px;
+      }
+
+      .point-name,
+      .revision-title,
+      .admin-title {
+        font-size: 22px;
+      }
+
+      .total-value,
+      .mini-value {
+        font-size: 26px;
+      }
+
+      .input-wrap {
+        grid-template-columns: 68px 1fr;
+      }
+
+      .rev-summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .point-head {
+        align-items: stretch;
+      }
+
+      .point-actions {
+        width: 100%;
+      }
+
+      .point-actions .small-btn {
+        flex: 1 1 auto;
+      }
+
+      .sidebar-menu {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-card">
+      <h1 class="login-title">Вход в систему</h1>
+      <div class="login-subtitle">Вход по email и паролю через Firebase Authentication.</div>
+
+      <div class="field">
+        <label for="emailInput">Email</label>
+        <input id="emailInput" type="email" placeholder="Введите email" />
+      </div>
+
+      <div class="field">
+        <label for="passwordInput">Пароль</label>
+        <input id="passwordInput" type="password" placeholder="Введите пароль" />
+      </div>
+
+      <button class="login-btn" onclick="login()">Войти</button>
+      <div class="login-error" id="loginError"></div>
+    </div>
+  </div>
+
+  <div id="appScreen" class="app hidden">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <h1 class="title">Учёт налички и ревизия</h1>
+          <div class="subtitle" id="headerSub">—</div>
+        </div>
+
+        <div class="status-group">
+          <div class="role-badge" id="roleBadge">Роль: —</div>
+          <div class="status" id="syncStatus">Подключение...</div>
+          <button class="logout-btn" onclick="logout()">Выйти</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-title">Разделы</div>
+
+        <div class="sidebar-menu">
+          <button class="sidebar-btn active" id="menuCash" onclick="showSection('cash')">Счёт налички(ФНР)</button>
+          <button class="sidebar-btn" id="menuAdmin" onclick="showSection('admin')">Админ (Борис)</button>
+          <button class="sidebar-btn" id="menuRevision" onclick="showSection('revision')">Ревизия</button>
+        </div>
+      </aside>
+
+      <div class="content-area">
+        <div id="cashSection" class="section-screen active">
+          <div id="adminToggleWrap" class="admin-toggle-wrap hidden">
+            <button id="adminToggleBtn" class="admin-toggle-btn" onclick="toggleAdminPanel()">
+              Админ — новая точка ▼
+            </button>
+
+            <div id="adminPanel" class="admin-box collapsed">
+              <h2 class="admin-title" style="margin-bottom:16px;">Админ — новая точка</h2>
+
+              <div class="admin-grid">
+                <div class="field">
+                  <label for="newPointName">Название точки</label>
+                  <input id="newPointName" type="text" placeholder="Например: Абдирова" />
+                </div>
+
+                <div class="field">
+                  <label for="newManagerName">Имя менеджера</label>
+                  <input id="newManagerName" type="text" placeholder="Например: Айжан" />
+                </div>
+
+                <div class="field">
+                  <label for="newManagerEmail">Email менеджера</label>
+                  <input id="newManagerEmail" type="email" placeholder="manager@mail.com" />
+                </div>
+
+                <div class="field">
+                  <label for="newManagerPassword">Пароль менеджера</label>
+                  <input id="newManagerPassword" type="password" placeholder="Минимум 6 символов" />
+                </div>
+              </div>
+
+              <div class="btn-row" style="margin-top:0;">
+                <button class="btn btn-save" onclick="createPointAndManager()">Создать точку и менеджера</button>
+                <button class="btn btn-clear" onclick="clearAdminForm()">Очистить</button>
+              </div>
+
+              <div class="note">
+                Создаётся новая точка, новый пользователь в Firebase Authentication и привязка менеджера к этой точке.
+              </div>
+            </div>
+          </div>
+
+          <div class="tabs" id="cashTabs"></div>
+          <div id="cashPages"></div>
+        </div>
+
+        <div id="adminSection" class="section-screen">
+          <div class="grid">
+            <div>
+              <div class="card">
+                <div class="point-head">
+                  <h2 class="point-name">Админ</h2>
+                </div>
+
+                <div class="field">
+                  <label for="adminMoneyInput">Сумма</label>
+                  <div class="input-wrap">
+                    <button class="sign-toggle" id="adminSignBtn" onclick="toggleAdminSign()">+</button>
+                    <div class="input-box">
+                      <span class="currency">₸</span>
+                      <input class="money-input" type="text" id="adminMoneyInput" placeholder="Введите сумму" inputmode="decimal" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="adminCommentInput">Комментарий</label>
+                  <input type="text" id="adminCommentInput" placeholder="Например: касса, расход, размен, закуп" />
+                </div>
+
+                <div class="btn-row">
+                  <button class="btn btn-save" onclick="saveAdminMoney()">Сохранить</button>
+                  <button class="btn btn-clear" onclick="clearAdminMoneyInput()">Очистить</button>
+                </div>
+
+                <div class="popup-toggle">
+                  <button class="btn btn-dark" id="adminMonthToggleBtn" onclick="toggleAdminMonthStats()">
+                    Показать статистику за месяц
+                  </button>
+                </div>
+
+                <div id="adminMonthStats" class="popup-box hidden">
+                  <div class="field">
+                    <label for="adminMonthPicker">Выбор месяца</label>
+                    <input type="month" id="adminMonthPicker" />
+                  </div>
+
+                  <div class="month-grid">
+                    <div class="month-card">
+                      <div class="label">Внесено за месяц</div>
+                      <div class="value" id="adminMonthIncome">0 ₸</div>
+                    </div>
+
+                    <div class="month-card">
+                      <div class="label">Изъято за месяц</div>
+                      <div class="value" id="adminMonthExpense">0 ₸</div>
+                    </div>
+
+                    <div class="month-card">
+                      <div class="label">Операций за месяц</div>
+                      <div class="value" id="adminMonthCount">0</div>
+                    </div>
+
+                    <div class="month-card">
+                      <div class="label">Итог месяца</div>
+                      <div class="value" id="adminMonthBalance">0 ₸</div>
+                    </div>
+                  </div>
+
+                  <div class="daily-stats-wrap">
+                    <div class="daily-stats-title">Статистика по датам</div>
+                    <div class="daily-stats-list" id="adminDailyStats">
+                      <div class="archive-empty">Нет операций за выбранный месяц.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="total-box">
+                  <div class="total-label">Итог Админ</div>
+                  <div class="total-value" id="adminCashTotal">0 ₸</div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-top:18px;">
+                <div class="archive-title-row">
+                  <div class="archive-title">Архив Админ</div>
+                </div>
+
+                <div class="archive-list" id="adminArchiveList">
+                  <div class="archive-empty">Пока записей нет.</div>
+                </div>
+
+                <div class="danger-row">
+                  <button class="danger-btn" onclick="clearAdminArchive()">Очистить архив Админ</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="mini-card">
+                <div class="mini-title">Последнее обновление</div>
+                <div id="adminLastUpdate" class="archive-empty">—</div>
+              </div>
+
+              <div class="mini-card">
+                <div class="mini-title">Количество операций</div>
+                <div id="adminMoneyCount" class="mini-value">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="revisionSection" class="section-screen">
+          <div class="rev-summary-grid">
+            <div class="mini-card" id="globalRevisionCard">
+              <div class="mini-title">Общая ревизия</div>
+              <div class="mini-value" id="globalRevisionTotal">0 ₸</div>
+            </div>
+
+            <div class="mini-card" id="summaryCurrentPointCard">
+              <div class="mini-title" id="summaryCurrentPointTitle">Ревизия точки</div>
+              <div class="mini-value" id="summaryCurrentPointValue">0 ₸</div>
+            </div>
+
+            <div class="mini-card">
+              <div class="mini-title" id="employeeCountTitle">Сотрудники</div>
+              <div class="mini-value" id="employeeCountTotal">0</div>
+            </div>
+
+            <div class="mini-card">
+              <div class="mini-title">Текущая точка</div>
+              <div class="mini-value" id="currentPointNameTop">—</div>
+            </div>
+          </div>
+
+          <div class="tabs" id="revisionTabs" style="margin-top:18px;"></div>
+          <div id="revisionPages"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut,
+      createUserWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      push,
+      set,
+      remove,
+      get,
+      update
+    } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD6QkbbLpnEMUmtqnae-Pbar6WFHBWucsI",
+      authDomain: "ja-di-b4320.firebaseapp.com",
+      databaseURL: "https://ja-di-b4320-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "ja-di-b4320",
+      storageBucket: "ja-di-b4320.appspot.com",
+      messagingSenderId: "4224403838",
+      appId: "1:4224403838:web:e82e9b4e68a15566cd4b2f",
+      measurementId: "G-J71R1C8018"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const ADMIN_POINT_ID = "admin-point";
+
+    let currentUser = null;
+    let currentProfile = null;
+    let pointsData = {};
+    let moneyData = {};
+    let revisionData = {};
+    let currentCashPointId = null;
+    let currentRevisionPointId = null;
+    let signs = {};
+    let monthlyOpen = {};
+    let selectedMonths = {};
+    let replaceManagerOpen = {};
+    let adminPanelOpen = false;
+
+    let adminSign = 1;
+    let adminMonthOpen = false;
+    let adminSelectedMonth = "";
+
+    let allMoneyListenersBound = false;
+    let revisionBound = false;
+    let pointsBound = false;
+
+    const loginScreen = document.getElementById("loginScreen");
+    const appScreen = document.getElementById("appScreen");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginError = document.getElementById("loginError");
+    const roleBadge = document.getElementById("roleBadge");
+    const syncStatusEl = document.getElementById("syncStatus");
+    const headerSub = document.getElementById("headerSub");
+    const adminPanel = document.getElementById("adminPanel");
+    const adminToggleWrap = document.getElementById("adminToggleWrap");
+    const adminToggleBtn = document.getElementById("adminToggleBtn");
+    const cashTabs = document.getElementById("cashTabs");
+    const cashPages = document.getElementById("cashPages");
+    const revisionTabs = document.getElementById("revisionTabs");
+    const revisionPages = document.getElementById("revisionPages");
+
+    function setStatus(text) {
+      syncStatusEl.textContent = text;
+    }
+
+    function formatMoney(v) {
+      return Number(v || 0).toLocaleString("ru-RU", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      }) + " ₸";
+    }
+
+    function formatDateTime(timestamp) {
+      const d = new Date(timestamp);
+      return {
+        date: d.toLocaleDateString("ru-RU"),
+        time: d.toLocaleTimeString("ru-RU")
+      };
+    }
+
+    function formatFullDate(timestamp) {
+      const d = new Date(timestamp);
+      const formatted = d.toLocaleDateString("ru-RU", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    }
+
+    function normalizeNumberString(value) {
+      const clean = String(value || "")
+        .replace(",", ".")
+        .replace(/[^\d.]/g, "");
+      const parts = clean.split(".");
+      if (parts.length <= 1) return clean;
+      return parts[0] + "." + parts.slice(1).join("");
+    }
+
+    function parseInputValue(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const normalized = normalizeNumberString(el.value);
+      if (!normalized) return 0;
+      return Number(normalized) || 0;
+    }
+
+    function getDefaultMonthKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function isAdmin() {
+      return currentProfile?.role === "admin";
+    }
+
+    function hasPointAccess(pointId) {
+      if (!pointId) return false;
+      if (isAdmin()) return true;
+      return currentProfile?.pointId === pointId;
+    }
+
+    function canViewAdminSection() {
+      return !!currentProfile;
+    }
+
+    function canEditAdminSection() {
+      return !!currentProfile;
+    }
+
+    function visiblePointIds() {
+      if (isAdmin()) return Object.keys(pointsData);
+      if (currentProfile?.pointId && pointsData[currentProfile.pointId]) return [currentProfile.pointId];
+      return [];
+    }
+
+    function currentPointName(pointId) {
+      return pointsData?.[pointId]?.name || "Точка";
+    }
+
+    function getSelectedMonthKey(pointId) {
+      if (!selectedMonths[pointId]) {
+        selectedMonths[pointId] = getDefaultMonthKey();
+      }
+      return selectedMonths[pointId];
+    }
+
+    function getPointMonthStats(pointId, monthKey) {
+      const pointEntriesObj = moneyData?.[pointId] || {};
+      const entries = Object.values(pointEntriesObj);
+      const [targetYear, targetMonth] = (monthKey || getDefaultMonthKey()).split("-").map(Number);
+
+      let income = 0;
+      let expense = 0;
+      let count = 0;
+      const byDate = {};
+
+      entries.forEach(entry => {
+        const ts = Number(entry.timestamp || 0);
+        if (!ts) return;
+
+        const d = new Date(ts);
+        const year = d.getFullYear();
+        const month = d.getMonth() + 1;
+
+        if (year !== targetYear || month !== targetMonth) return;
+
+        const amount = Number(entry.amount || 0);
+        count++;
+
+        if (amount >= 0) {
+          income += amount;
+        } else {
+          expense += Math.abs(amount);
+        }
+
+        const startOfDayTs = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const dateKey = String(startOfDayTs);
+
+        if (!byDate[dateKey]) {
+          byDate[dateKey] = {
+            date: formatFullDate(startOfDayTs),
+            income: 0,
+            expense: 0,
+            balance: 0,
+            count: 0,
+            sortTs: startOfDayTs
+          };
+        }
+
+        byDate[dateKey].count += 1;
+        byDate[dateKey].balance += amount;
+
+        if (amount >= 0) {
+          byDate[dateKey].income += amount;
+        } else {
+          byDate[dateKey].expense += Math.abs(amount);
+        }
+      });
+
+      const dailyStats = Object.values(byDate).sort((a, b) => b.sortTs - a.sortTs);
+
+      return {
+        income,
+        expense,
+        count,
+        balance: income - expense,
+        dailyStats
+      };
+    }
+
+    function updateAdminPanelState() {
+      adminToggleWrap.classList.toggle("hidden", !isAdmin());
+      adminPanel.classList.toggle("collapsed", !adminPanelOpen);
+      adminToggleBtn.textContent = adminPanelOpen
+        ? "Админ — новая точка ▲"
+        : "Админ — новая точка ▼";
+    }
+
+    function updateHeaderInfo() {
+      roleBadge.textContent = "Роль: " + (currentProfile?.role === "admin" ? "Админ" : "Менеджер");
+      headerSub.textContent = isAdmin()
+        ? "Вы видите все точки и можете создавать новые."
+        : "Вы видите только свою точку: " + currentPointName(currentProfile?.pointId) + ". Раздел «Админ (Борис)» доступен для редактирования.";
+
+      document.getElementById("menuAdmin").classList.toggle("hidden", !canViewAdminSection());
+      updateAdminPanelState();
+    }
+
+    function buildCashUI() {
+      const ids = visiblePointIds();
+
+      if (!ids.length) {
+        cashTabs.innerHTML = "";
+        cashPages.innerHTML = `<div class="card"><div class="archive-empty">Нет доступных точек.</div></div>`;
+        return;
+      }
+
+      if (!currentCashPointId || !ids.includes(currentCashPointId)) {
+        currentCashPointId = ids[0];
+      }
+
+      cashTabs.innerHTML = ids.map(id => `
+        <button class="tab-btn ${id === currentCashPointId ? "active" : ""}" onclick="showCashPoint('${id}')">
+          ${currentPointName(id)}
+        </button>
+      `).join("");
+
+      cashPages.innerHTML = ids.map(id => `
+        <div id="cashPage_${id}" class="main-block ${id === currentCashPointId ? "active" : ""}">
+          <div class="grid">
+            <div>
+              <div class="card">
+                <div class="point-head">
+                  <h2 class="point-name">${currentPointName(id)}</h2>
+
+                  ${isAdmin() ? `
+                    <div class="point-actions">
+                      <button class="small-btn btn-danger" onclick="deletePoint('${id}')">Удалить точку</button>
+                    </div>
+                  ` : ""}
+                </div>
+
+                <div class="field">
+                  <label for="cashInput_${id}">Сумма</label>
+                  <div class="input-wrap">
+                    <button class="sign-toggle" id="signBtn_${id}" onclick="toggleSign('${id}')">+</button>
+                    <div class="input-box">
+                      <span class="currency">₸</span>
+                      <input class="money-input" type="text" id="cashInput_${id}" placeholder="Введите сумму" inputmode="decimal" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="cashComment_${id}">Комментарий</label>
+                  <input type="text" id="cashComment_${id}" placeholder="Например: касса, расход, размен, закуп" />
+                </div>
+
+                <div class="btn-row">
+                  <button class="btn btn-save" onclick="saveMoney('${id}')">Сохранить</button>
+                  <button class="btn btn-clear" onclick="clearMoneyInput('${id}')">Очистить</button>
+                </div>
+
+                ${isAdmin() ? `
+                  <button class="manager-toggle-btn" onclick="toggleReplaceManagerPanel('${id}')">
+                    Замена менеджера ${replaceManagerOpen[id] ? "▲" : "▼"}
+                  </button>
+
+                  <div class="manager-box ${replaceManagerOpen[id] ? "" : "collapsed"}" id="replaceManagerBox_${id}">
+                    <div class="manager-box-title">Замена менеджера</div>
+
+                    <div class="field">
+                      <label>Текущий email менеджера</label>
+                      <input type="text" value="${pointsData?.[id]?.managerEmail || "Не указан"}" disabled />
+                    </div>
+
+                    <div class="field">
+                      <label for="replaceName_${id}">Имя нового менеджера</label>
+                      <input id="replaceName_${id}" type="text" placeholder="Введите имя" />
+                    </div>
+
+                    <div class="field">
+                      <label for="replaceEmail_${id}">Email нового менеджера</label>
+                      <input id="replaceEmail_${id}" type="email" placeholder="Введите email" />
+                    </div>
+
+                    <div class="field">
+                      <label for="replacePassword_${id}">Пароль нового менеджера</label>
+                      <input id="replacePassword_${id}" type="password" placeholder="Минимум 6 символов" />
+                    </div>
+
+                    <div class="btn-row">
+                      <button class="btn btn-orange" onclick="replaceManager('${id}')">Заменить менеджера</button>
+                      <button class="btn btn-clear" onclick="clearReplaceManagerForm('${id}')">Очистить</button>
+                    </div>
+
+                    <div class="note">
+                      Будет создан новый аккаунт менеджера, а точка перепривяжется к нему.
+                    </div>
+                  </div>
+                ` : ""}
+
+                <div class="popup-toggle">
+                  <button class="btn btn-dark" onclick="toggleMonthStats('${id}')">
+                    ${monthlyOpen[id] ? "Скрыть статистику за месяц" : "Показать статистику за месяц"}
+                  </button>
+                </div>
+
+                <div id="monthStats_${id}" class="popup-box ${monthlyOpen[id] ? "" : "hidden"}">
+                  <div class="field">
+                    <label for="monthPicker_${id}">Выбор месяца</label>
+                    <input type="month" id="monthPicker_${id}" value="${getSelectedMonthKey(id)}" onchange="setMonthFilter('${id}', this.value)" />
+                  </div>
+
+                  <div class="month-grid">
+                    <div class="month-card">
+                      <div class="label">Внесено за месяц</div>
+                      <div class="value" id="monthIncome_${id}">0 ₸</div>
+                    </div>
+
+                    <div class="month-card">
+                      <div class="label">Изъято за месяц</div>
+                      <div class="value" id="monthExpense_${id}">0 ₸</div>
+                    </div>
+
+                    <div class="month-card">
+                      <div class="label">Операций за месяц</div>
+                      <div class="value" id="monthCount_${id}">0</div>
+                    </div>
+
+                    <div class="month-card">
+                      <div class="label">Итог месяца</div>
+                      <div class="value" id="monthBalance_${id}">0 ₸</div>
+                    </div>
+                  </div>
+
+                  <div class="daily-stats-wrap">
+                    <div class="daily-stats-title">Статистика по датам</div>
+                    <div class="daily-stats-list" id="dailyStats_${id}">
+                      <div class="archive-empty">Нет операций за выбранный месяц.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="total-box">
+                  <div class="total-label">Итог ${currentPointName(id)}</div>
+                  <div class="total-value" id="cashTotal_${id}">0 ₸</div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-top:18px;">
+                <div class="archive-title-row">
+                  <div class="archive-title">Архив ${currentPointName(id)}</div>
+                </div>
+
+                <div class="archive-list" id="archiveList_${id}">
+                  <div class="archive-empty">Пока записей нет.</div>
+                </div>
+
+                <div class="danger-row">
+                  <button class="danger-btn" onclick="clearMoneyArchive('${id}')">Очистить архив точки</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="mini-card ${isAdmin() ? "" : "hidden"}">
+                <div class="mini-title">Общий итог всех точек</div>
+                <div class="mini-value" id="allCashTotalAnyPage">0 ₸</div>
+              </div>
+
+              <div class="mini-card">
+                <div class="mini-title">Последнее обновление</div>
+                <div id="lastUpdate_${id}" class="archive-empty">—</div>
+              </div>
+
+              <div class="mini-card">
+                <div class="mini-title">Количество операций</div>
+                <div id="moneyCount_${id}" class="mini-value">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      ids.forEach(id => {
+        signs[id] = signs[id] || 1;
+        monthlyOpen[id] = monthlyOpen[id] || false;
+        selectedMonths[id] = selectedMonths[id] || getDefaultMonthKey();
+        replaceManagerOpen[id] = replaceManagerOpen[id] || false;
+
+        const input = document.getElementById("cashInput_" + id);
+        if (input) {
+          input.addEventListener("input", () => {
+            input.value = normalizeNumberString(input.value);
+          });
+
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              saveMoney(id);
+            }
+          });
+        }
+
+        updateSignButton(id);
+      });
+
+      renderMoneyData();
+    }
+
+    function buildRevisionUI() {
+      const ids = visiblePointIds();
+
+      if (!ids.length) {
+        revisionTabs.innerHTML = "";
+        revisionPages.innerHTML = `<div class="card"><div class="archive-empty">Нет доступных точек.</div></div>`;
+        return;
+      }
+
+      if (!currentRevisionPointId || !ids.includes(currentRevisionPointId)) {
+        currentRevisionPointId = ids[0];
+      }
+
+      revisionTabs.innerHTML = ids.map(id => `
+        <button class="tab-btn ${id === currentRevisionPointId ? "active" : ""}" onclick="showRevisionPoint('${id}')">
+          Ревизия ${currentPointName(id)}
+        </button>
+      `).join("");
+
+      revisionPages.innerHTML = ids.map(id => `
+        <div id="revisionPage_${id}" class="main-block ${id === currentRevisionPointId ? "active" : ""}">
+          <div class="revision-grid">
+            <div>
+              <div class="revision-box">
+                <h2 class="revision-title">${currentPointName(id)} — ревизия</h2>
+
+                <div class="field">
+                  <label for="revisionAmount_${id}">Сумма ревизии</label>
+                  <input type="text" id="revisionAmount_${id}" placeholder="Введите сумму ревизии" />
+                </div>
+
+                <div class="btn-row-3">
+                  <button class="btn btn-save" onclick="setRevisionTotal('${id}')">Сохранить сумму</button>
+                  <button class="btn btn-blue" onclick="splitRevision('${id}')">Разделить на сотрудников</button>
+                  <button class="btn btn-clear" onclick="clearRevisionTotal('${id}')">Сбросить сумму</button>
+                </div>
+
+                <div class="field" style="margin-top:18px;">
+                  <label for="employeeName_${id}">Добавить сотрудника</label>
+                  <input type="text" id="employeeName_${id}" placeholder="Имя сотрудника" />
+                </div>
+
+                <div class="btn-row">
+                  <button class="btn btn-orange" onclick="addEmployee('${id}')">Добавить сотрудника</button>
+                  <button class="btn btn-clear" onclick="clearEmployees('${id}')">Удалить всех сотрудников</button>
+                </div>
+              </div>
+
+              <div class="revision-box" style="margin-top:18px;">
+                <h2 class="revision-title">Сотрудники ${currentPointName(id)}</h2>
+                <div class="employee-list" id="employeeList_${id}">
+                  <div class="archive-empty">Сотрудников пока нет.</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="revision-box">
+                <h2 class="revision-title">Итоги ${currentPointName(id)}</h2>
+
+                <div class="mini-card" style="margin-bottom:12px;">
+                  <div class="mini-title">Сумма ревизии точки</div>
+                  <div class="mini-value" id="revisionTotalBox_${id}">0 ₸</div>
+                </div>
+
+                <div class="mini-card" style="margin-bottom:12px;">
+                  <div class="mini-title">Остаток по сотрудникам</div>
+                  <div class="mini-value" id="revisionRemaining_${id}">0 ₸</div>
+                </div>
+
+                <div class="mini-card">
+                  <div class="mini-title">Количество сотрудников</div>
+                  <div class="mini-value" id="employeeCount_${id}">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      ids.forEach(id => {
+        const revisionInput = document.getElementById("revisionAmount_" + id);
+        if (revisionInput) {
+          revisionInput.addEventListener("input", () => {
+            revisionInput.value = normalizeNumberString(revisionInput.value);
+          });
+        }
+      });
+
+      renderRevisionData();
+    }
+
+    function updateSignButton(pointId) {
+      const btn = document.getElementById("signBtn_" + pointId);
+      if (!btn) return;
+      btn.textContent = signs[pointId] === 1 ? "+" : "−";
+      btn.style.background = signs[pointId] === 1
+        ? "linear-gradient(135deg, #3b82f6, #06b6d4)"
+        : "linear-gradient(135deg, #ef4444, #dc2626)";
+    }
+
+    function updateAdminSignButton() {
+      const btn = document.getElementById("adminSignBtn");
+      if (!btn) return;
+      btn.textContent = adminSign === 1 ? "+" : "−";
+      btn.style.background = adminSign === 1
+        ? "linear-gradient(135deg, #3b82f6, #06b6d4)"
+        : "linear-gradient(135deg, #ef4444, #dc2626)";
+    }
+
+    function renderMoneyData() {
+      const ids = visiblePointIds();
+      let allTotal = 0;
+
+      ids.forEach(pointId => {
+        const pointEntriesObj = moneyData?.[pointId] || {};
+        const entries = Object.entries(pointEntriesObj)
+          .map(([id, value]) => ({ id, ...value }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        let pointTotal = 0;
+        entries.forEach(entry => {
+          pointTotal += Number(entry.amount || 0);
+        });
+
+        allTotal += pointTotal;
+
+        const totalEl = document.getElementById("cashTotal_" + pointId);
+        if (totalEl) totalEl.textContent = formatMoney(pointTotal);
+
+        const countEl = document.getElementById("moneyCount_" + pointId);
+        if (countEl) countEl.textContent = String(entries.length);
+
+        const lastEl = document.getElementById("lastUpdate_" + pointId);
+        if (lastEl) {
+          lastEl.textContent = entries.length
+            ? `${entries[0].date || formatDateTime(entries[0].timestamp).date} ${entries[0].time || formatDateTime(entries[0].timestamp).time}`
+            : "—";
+        }
+
+        const selectedMonth = getSelectedMonthKey(pointId);
+        const stats = getPointMonthStats(pointId, selectedMonth);
+
+        const monthIncomeEl = document.getElementById("monthIncome_" + pointId);
+        const monthExpenseEl = document.getElementById("monthExpense_" + pointId);
+        const monthCountEl = document.getElementById("monthCount_" + pointId);
+        const monthBalanceEl = document.getElementById("monthBalance_" + pointId);
+
+        if (monthIncomeEl) monthIncomeEl.textContent = formatMoney(stats.income);
+        if (monthExpenseEl) monthExpenseEl.textContent = formatMoney(stats.expense);
+        if (monthCountEl) monthCountEl.textContent = String(stats.count);
+        if (monthBalanceEl) monthBalanceEl.textContent = formatMoney(stats.balance);
+
+        const dailyStatsEl = document.getElementById("dailyStats_" + pointId);
+        if (dailyStatsEl) {
+          if (!stats.dailyStats.length) {
+            dailyStatsEl.innerHTML = `<div class="archive-empty">Нет операций за выбранный месяц.</div>`;
+          } else {
+            dailyStatsEl.innerHTML = stats.dailyStats.map(day => `
+              <div class="daily-stat-item">
+                <div class="daily-stat-top">
+                  <div class="daily-stat-date">${day.date}</div>
+                  <div class="daily-stat-count">Операций: ${day.count}</div>
+                </div>
+
+                <div class="daily-stat-values">
+                  <div class="daily-stat-box">
+                    <div class="label">Внесено</div>
+                    <div class="value">${formatMoney(day.income)}</div>
+                  </div>
+
+                  <div class="daily-stat-box">
+                    <div class="label">Изъято</div>
+                    <div class="value">${formatMoney(day.expense)}</div>
+                  </div>
+
+                  <div class="daily-stat-box">
+                    <div class="label">Итог дня</div>
+                    <div class="value">${formatMoney(day.balance)}</div>
+                  </div>
+                </div>
+              </div>
+            `).join("");
+          }
+        }
+
+        const archiveEl = document.getElementById("archiveList_" + pointId);
+        if (archiveEl) {
+          if (!entries.length) {
+            archiveEl.innerHTML = `<div class="archive-empty">Пока записей нет.</div>`;
+          } else {
+            archiveEl.innerHTML = entries.map(entry => {
+              const isMinus = Number(entry.amount || 0) < 0;
+              const amountClass = isMinus ? "minus" : "plus";
+              const commentText = (entry.comment || "").trim();
+
+              return `
+                <div class="archive-item">
+                  <div class="archive-top">
+                    <div class="archive-time">${entry.date || formatDateTime(entry.timestamp).date} ${entry.time || formatDateTime(entry.timestamp).time}</div>
+                  </div>
+
+                  <div class="archive-middle">
+                    <div>
+                      <div class="archive-sum ${amountClass}">${formatMoney(entry.amount)}</div>
+                      ${commentText ? `<div class="note" style="margin-top:6px;">Комментарий: ${commentText}</div>` : ""}
+                    </div>
+                    <button class="archive-delete" onclick="deleteMoneyEntry('${pointId}','${entry.id}')">Удалить</button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+          }
+        }
+      });
+
+      const allTotalEl = document.getElementById("allCashTotalAnyPage");
+      if (allTotalEl) allTotalEl.textContent = formatMoney(allTotal);
+    }
+
+    function renderAdminData() {
+      const input = document.getElementById("adminMoneyInput");
+      if (input && !input.dataset.bound) {
+        input.addEventListener("input", () => {
+          input.value = normalizeNumberString(input.value);
+        });
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            saveAdminMoney();
+          }
+        });
+        input.dataset.bound = "1";
+      }
+
+      const monthPicker = document.getElementById("adminMonthPicker");
+      if (!adminSelectedMonth) {
+        adminSelectedMonth = getDefaultMonthKey();
+      }
+
+      if (monthPicker) {
+        monthPicker.value = adminSelectedMonth;
+        if (!monthPicker.dataset.bound) {
+          monthPicker.addEventListener("change", () => {
+            adminSelectedMonth = monthPicker.value || getDefaultMonthKey();
+            renderAdminData();
+          });
+          monthPicker.dataset.bound = "1";
+        }
+      }
+
+      const toggleBtn = document.getElementById("adminMonthToggleBtn");
+      if (toggleBtn) {
+        toggleBtn.textContent = adminMonthOpen
+          ? "Скрыть статистику за месяц"
+          : "Показать статистику за месяц";
+      }
+
+      const statsBox = document.getElementById("adminMonthStats");
+      if (statsBox) {
+        statsBox.classList.toggle("hidden", !adminMonthOpen);
+      }
+
+      updateAdminSignButton();
+
+      const adminCanEdit = canEditAdminSection();
+      const adminInput = document.getElementById("adminMoneyInput");
+      const adminComment = document.getElementById("adminCommentInput");
+      const adminSignBtn = document.getElementById("adminSignBtn");
+      if (adminInput) adminInput.disabled = !adminCanEdit;
+      if (adminComment) adminComment.disabled = !adminCanEdit;
+      if (adminSignBtn) adminSignBtn.disabled = !adminCanEdit;
+
+      const adminMainButtons = document.querySelectorAll("#adminSection .btn-row .btn");
+      adminMainButtons.forEach(btn => {
+        btn.style.display = adminCanEdit ? "" : "none";
+      });
+
+      const adminDangerBtn = document.querySelector("#adminSection .danger-btn");
+      if (adminDangerBtn) {
+        adminDangerBtn.style.display = adminCanEdit ? "" : "none";
+      }
+
+      const pointEntriesObj = moneyData?.[ADMIN_POINT_ID] || {};
+      const entries = Object.entries(pointEntriesObj)
+        .map(([id, value]) => ({ id, ...value }))
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      let pointTotal = 0;
+      entries.forEach(entry => {
+        pointTotal += Number(entry.amount || 0);
+      });
+
+      const totalEl = document.getElementById("adminCashTotal");
+      if (totalEl) totalEl.textContent = formatMoney(pointTotal);
+
+      const countEl = document.getElementById("adminMoneyCount");
+      if (countEl) countEl.textContent = String(entries.length);
+
+      const lastEl = document.getElementById("adminLastUpdate");
+      if (lastEl) {
+        lastEl.textContent = entries.length
+          ? `${entries[0].date || formatDateTime(entries[0].timestamp).date} ${entries[0].time || formatDateTime(entries[0].timestamp).time}`
+          : "—";
+      }
+
+      const stats = getPointMonthStats(ADMIN_POINT_ID, adminSelectedMonth);
+
+      const monthIncomeEl = document.getElementById("adminMonthIncome");
+      const monthExpenseEl = document.getElementById("adminMonthExpense");
+      const monthCountEl = document.getElementById("adminMonthCount");
+      const monthBalanceEl = document.getElementById("adminMonthBalance");
+
+      if (monthIncomeEl) monthIncomeEl.textContent = formatMoney(stats.income);
+      if (monthExpenseEl) monthExpenseEl.textContent = formatMoney(stats.expense);
+      if (monthCountEl) monthCountEl.textContent = String(stats.count);
+      if (monthBalanceEl) monthBalanceEl.textContent = formatMoney(stats.balance);
+
+      const dailyStatsEl = document.getElementById("adminDailyStats");
+      if (dailyStatsEl) {
+        if (!stats.dailyStats || !stats.dailyStats.length) {
+          dailyStatsEl.innerHTML = `<div class="archive-empty">Нет операций за выбранный месяц.</div>`;
+        } else {
+          dailyStatsEl.innerHTML = stats.dailyStats.map(day => `
+            <div class="daily-stat-item">
+              <div class="daily-stat-top">
+                <div class="daily-stat-date">${day.date}</div>
+                <div class="daily-stat-count">Операций: ${day.count}</div>
+              </div>
+
+              <div class="daily-stat-values">
+                <div class="daily-stat-box">
+                  <div class="label">Внесено</div>
+                  <div class="value">${formatMoney(day.income)}</div>
+                </div>
+
+                <div class="daily-stat-box">
+                  <div class="label">Изъято</div>
+                  <div class="value">${formatMoney(day.expense)}</div>
+                </div>
+
+                <div class="daily-stat-box">
+                  <div class="label">Итог дня</div>
+                  <div class="value">${formatMoney(day.balance)}</div>
+                </div>
+              </div>
+            </div>
+          `).join("");
+        }
+      }
+
+      const archiveEl = document.getElementById("adminArchiveList");
+      if (archiveEl) {
+        if (!entries.length) {
+          archiveEl.innerHTML = `<div class="archive-empty">Пока записей нет.</div>`;
+        } else {
+          archiveEl.innerHTML = entries.map(entry => {
+            const isMinus = Number(entry.amount || 0) < 0;
+            const amountClass = isMinus ? "minus" : "plus";
+            const commentText = (entry.comment || "").trim();
+
+            return `
+              <div class="archive-item">
+                <div class="archive-top">
+                  <div class="archive-time">${entry.date || formatDateTime(entry.timestamp).date} ${entry.time || formatDateTime(entry.timestamp).time}</div>
+                </div>
+                <div class="archive-middle">
+                  <div>
+                    <div class="archive-sum ${amountClass}">${formatMoney(entry.amount)}</div>
+                    ${commentText ? `<div class="note" style="margin-top:6px;">Комментарий: ${commentText}</div>` : ""}
+                  </div>
+${adminCanEdit ? `<button class="archive-delete" onclick="deleteAdminMoneyEntry('${entry.id}')">Удалить</button>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+    }
+
+    function getRevisionPointData(pointId) {
+      const point = revisionData?.[pointId] || { total: 0, employees: {} };
+      point.total = Number(point.total || 0);
+      point.employees = point.employees || {};
+      return point;
+    }
+
+    function getEmployeeArray(pointId) {
+      const point = getRevisionPointData(pointId);
+      return Object.entries(point.employees).map(([id, value]) => ({ id, ...value }));
+    }
+
+    function calcPointRemaining(pointId) {
+      return getEmployeeArray(pointId).reduce((sum, emp) => sum + Number(emp.remaining || 0), 0);
+    }
+
+    function renderRevisionData() {
+      const ids = visiblePointIds();
+
+      let globalTotal = 0;
+      let globalEmployees = 0;
+
+      ids.forEach(pointId => {
+        const point = getRevisionPointData(pointId);
+        const employees = getEmployeeArray(pointId);
+        const remaining = calcPointRemaining(pointId);
+
+        globalTotal += Number(point.total || 0);
+        globalEmployees += employees.length;
+
+        const input = document.getElementById("revisionAmount_" + pointId);
+        if (input) input.value = point.total || "";
+
+        const totalBox = document.getElementById("revisionTotalBox_" + pointId);
+        if (totalBox) totalBox.textContent = formatMoney(point.total);
+
+        const remainingBox = document.getElementById("revisionRemaining_" + pointId);
+        if (remainingBox) remainingBox.textContent = formatMoney(remaining);
+
+        const countBox = document.getElementById("employeeCount_" + pointId);
+        if (countBox) countBox.textContent = String(employees.length);
+
+        const listEl = document.getElementById("employeeList_" + pointId);
+        if (listEl) {
+          if (!employees.length) {
+            listEl.innerHTML = `<div class="archive-empty">Сотрудников пока нет.</div>`;
+          } else {
+            listEl.innerHTML = employees.map(emp => `
+              <div class="employee-card">
+                <div class="employee-head">
+                  <div class="employee-name">${emp.name || "Без имени"}</div>
+                  <div class="employee-badges">
+                    <div class="pill">Назначено: ${formatMoney(emp.assigned || 0)}</div>
+                    <div class="pill red">Остаток: ${formatMoney(emp.remaining || 0)}</div>
+                  </div>
+                </div>
+
+                <div class="employee-actions">
+                  <input type="text" id="deduct_${pointId}_${emp.id}" placeholder="" />
+                  <button class="btn btn-orange" onclick="deductFromEmployee('${pointId}','${emp.id}')">Отнять</button>
+                  <button class="btn btn-clear" onclick="deleteEmployee('${pointId}','${emp.id}')">Удалить</button>
+                </div>
+              </div>
+            `).join("");
+
+            employees.forEach(emp => {
+              const deductInput = document.getElementById(`deduct_${pointId}_${emp.id}`);
+              if (deductInput) {
+                deductInput.addEventListener("input", () => {
+                  deductInput.value = normalizeNumberString(deductInput.value);
+                });
+              }
+            });
+          }
+        }
+      });
+
+      const summaryCurrentPoint = getRevisionPointData(currentRevisionPointId);
+      const summaryCurrentPointEmployees = getEmployeeArray(currentRevisionPointId);
+
+      document.getElementById("globalRevisionTotal").textContent = formatMoney(globalTotal);
+      document.getElementById("summaryCurrentPointTitle").textContent = "Ревизия " + currentPointName(currentRevisionPointId);
+      document.getElementById("summaryCurrentPointValue").textContent = formatMoney(summaryCurrentPoint.total);
+      document.getElementById("currentPointNameTop").textContent = currentPointName(currentRevisionPointId);
+
+      if (isAdmin()) {
+        document.getElementById("employeeCountTitle").textContent = "Всего сотрудников";
+        document.getElementById("employeeCountTotal").textContent = String(globalEmployees);
+        document.getElementById("globalRevisionCard").classList.remove("hidden");
+      } else {
+        document.getElementById("employeeCountTitle").textContent = "Сотрудники точки";
+        document.getElementById("employeeCountTotal").textContent = String(summaryCurrentPointEmployees.length);
+        document.getElementById("globalRevisionCard").classList.add("hidden");
+      }
+    }
+
+    function bindPointsListener() {
+      if (pointsBound) return;
+      pointsBound = true;
+
+      onValue(ref(db, "cash-app/points"), (snapshot) => {
+        pointsData = snapshot.val() || {};
+        buildCashUI();
+        buildRevisionUI();
+        updateHeaderInfo();
+      }, (error) => {
+        console.error(error);
+        setStatus("Ошибка точек");
+      });
+    }
+
+    function bindMoneyListener() {
+      if (allMoneyListenersBound) return;
+      allMoneyListenersBound = true;
+
+      onValue(ref(db, "cash-app/money"), (snapshot) => {
+        moneyData = snapshot.val() || {};
+        renderMoneyData();
+        renderAdminData();
+        setStatus("Синхронизировано");
+      }, (error) => {
+        console.error(error);
+        setStatus("Ошибка налички");
+      });
+    }
+
+    function bindRevisionListener() {
+      if (revisionBound) return;
+      revisionBound = true;
+
+      onValue(ref(db, "cash-app/revision"), (snapshot) => {
+        revisionData = snapshot.val() || {};
+        renderRevisionData();
+      }, (error) => {
+        console.error(error);
+        setStatus("Ошибка ревизии");
+      });
+    }
+
+    window.showSection = function(sectionName) {
+      document.getElementById("cashSection").classList.remove("active");
+      document.getElementById("adminSection").classList.remove("active");
+      document.getElementById("revisionSection").classList.remove("active");
+
+      document.getElementById("menuCash").classList.remove("active");
+      document.getElementById("menuAdmin").classList.remove("active");
+      document.getElementById("menuRevision").classList.remove("active");
+
+      if (sectionName === "cash") {
+        document.getElementById("cashSection").classList.add("active");
+        document.getElementById("menuCash").classList.add("active");
+      } else if (sectionName === "admin") {
+        if (!canViewAdminSection()) return;
+        document.getElementById("adminSection").classList.add("active");
+        document.getElementById("menuAdmin").classList.add("active");
+        renderAdminData();
+      } else {
+        document.getElementById("revisionSection").classList.add("active");
+        document.getElementById("menuRevision").classList.add("active");
+      }
+    };
+
+    window.showCashPoint = function(pointId) {
+      currentCashPointId = pointId;
+      buildCashUI();
+    };
+
+    window.showRevisionPoint = function(pointId) {
+      currentRevisionPointId = pointId;
+      buildRevisionUI();
+    };
+
+    window.toggleAdminPanel = function() {
+      adminPanelOpen = !adminPanelOpen;
+      updateAdminPanelState();
+    };
+
+    window.toggleReplaceManagerPanel = function(pointId) {
+      if (!isAdmin()) return;
+      replaceManagerOpen[pointId] = !replaceManagerOpen[pointId];
+      buildCashUI();
+    };
+
+    window.toggleMonthStats = function(pointId) {
+      monthlyOpen[pointId] = !monthlyOpen[pointId];
+      buildCashUI();
+    };
+
+    window.setMonthFilter = function(pointId, monthValue) {
+      selectedMonths[pointId] = monthValue || getDefaultMonthKey();
+      renderMoneyData();
+    };
+
+    window.toggleSign = function(pointId) {
+      signs[pointId] = signs[pointId] === 1 ? -1 : 1;
+      updateSignButton(pointId);
+    };
+
+    window.clearMoneyInput = function(pointId) {
+      const input = document.getElementById("cashInput_" + pointId);
+      const comment = document.getElementById("cashComment_" + pointId);
+
+      if (input) input.value = "";
+      if (comment) comment.value = "";
+
+      signs[pointId] = 1;
+      updateSignButton(pointId);
+    };
+
+    window.saveMoney = async function(pointId) {
+      if (!hasPointAccess(pointId)) return;
+      const inputId = "cashInput_" + pointId;
+      const commentId = "cashComment_" + pointId;
+      const amountRaw = parseInputValue(inputId);
+      const commentEl = document.getElementById(commentId);
+      const comment = commentEl ? commentEl.value.trim() : "";
+
+      if (!amountRaw || amountRaw <= 0) {
+        alert("Введите сумму больше 0");
+        return;
+      }
+
+      const amount = amountRaw * (signs[pointId] || 1);
+      const now = Date.now();
+      const dt = formatDateTime(now);
+
+      try {
+        setStatus("Сохранение...");
+        await set(push(ref(db, `cash-app/money/${pointId}`)), {
+          pointId,
+          amount,
+          comment,
+          timestamp: now,
+          date: dt.date,
+          time: dt.time
+        });
+
+        const input = document.getElementById(inputId);
+        if (input) input.value = "";
+        if (commentEl) commentEl.value = "";
+
+        signs[pointId] = 1;
+        updateSignButton(pointId);
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка сохранения");
+      }
+    };
+
+    window.deleteMoneyEntry = async function(pointId, entryId) {
+      if (!hasPointAccess(pointId)) return;
+      try {
+        setStatus("Удаление...");
+        await remove(ref(db, `cash-app/money/${pointId}/${entryId}`));
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка удаления");
+      }
+    };
+
+    window.clearMoneyArchive = async function(pointId) {
+      if (!hasPointAccess(pointId)) return;
+      const ok = confirm("Очистить архив этой точки?");
+      if (!ok) return;
+
+      try {
+        setStatus("Очистка...");
+        await remove(ref(db, `cash-app/money/${pointId}`));
+        setStatus("Архив очищен");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка очистки");
+      }
+    };
+
+    window.deletePoint = async function(pointId) {
+      if (!isAdmin()) return;
+
+      const pointName = currentPointName(pointId);
+      const pointInfo = pointsData?.[pointId] || {};
+      const managerUid = pointInfo.managerUid || null;
+
+      const ok = confirm(
+        `Удалить точку "${pointName}"?\n\nБудут удалены:\n- сама точка\n- архив налички\n- ревизия\n- профиль менеджера в базе\n\nАккаунт менеджера в Firebase Authentication этим способом НЕ удаляется.`
+      );
+      if (!ok) return;
+
+      try {
+        setStatus("Удаление точки...");
+
+        const updatesObj = {
+          [`cash-app/points/${pointId}`]: null,
+          [`cash-app/money/${pointId}`]: null,
+          [`cash-app/revision/${pointId}`]: null
+        };
+
+        if (managerUid) {
+          updatesObj[`cash-app/users/${managerUid}`] = null;
+        }
+
+        await update(ref(db), updatesObj);
+
+        if (currentCashPointId === pointId) currentCashPointId = null;
+        if (currentRevisionPointId === pointId) currentRevisionPointId = null;
+
+        setStatus("Точка удалена");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка удаления точки");
+      }
+    };
+
+    window.toggleAdminSign = function() {
+      adminSign = adminSign === 1 ? -1 : 1;
+      updateAdminSignButton();
+    };
+
+    window.clearAdminMoneyInput = function() {
+      const input = document.getElementById("adminMoneyInput");
+      const comment = document.getElementById("adminCommentInput");
+
+      if (input) input.value = "";
+      if (comment) comment.value = "";
+
+      adminSign = 1;
+      updateAdminSignButton();
+    };
+
+    window.toggleAdminMonthStats = function() {
+      adminMonthOpen = !adminMonthOpen;
+      renderAdminData();
+    };
+
+    window.saveAdminMoney = async function() {
+      if (!canEditAdminSection()) return;
+      const input = document.getElementById("adminMoneyInput");
+      const commentInput = document.getElementById("adminCommentInput");
+      const amountRaw = Number(normalizeNumberString(input?.value || "")) || 0;
+      const comment = commentInput ? commentInput.value.trim() : "";
+
+      if (amountRaw <= 0) {
+        alert("Введите сумму больше 0");
+        return;
+      }
+
+      const amount = amountRaw * adminSign;
+      const now = Date.now();
+      const dt = formatDateTime(now);
+
+      try {
+        setStatus("Сохранение...");
+        await set(push(ref(db, `cash-app/money/${ADMIN_POINT_ID}`)), {
+          pointId: ADMIN_POINT_ID,
+          amount,
+          comment,
+          timestamp: now,
+          date: dt.date,
+          time: dt.time
+        });
+
+        input.value = "";
+        if (commentInput) commentInput.value = "";
+
+        adminSign = 1;
+        updateAdminSignButton();
+        renderAdminData();
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка сохранения");
+      }
+    };
+
+    window.deleteAdminMoneyEntry = async function(entryId) {
+      if (!canEditAdminSection()) return;
+      try {
+        setStatus("Удаление...");
+        await remove(ref(db, `cash-app/money/${ADMIN_POINT_ID}/${entryId}`));
+        renderAdminData();
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка удаления");
+      }
+    };
+
+    window.clearAdminArchive = async function() {
+      if (!canEditAdminSection()) return;
+      const ok = confirm("Очистить архив Админ?");
+      if (!ok) return;
+
+      try {
+        setStatus("Очистка...");
+        await remove(ref(db, `cash-app/money/${ADMIN_POINT_ID}`));
+        renderAdminData();
+        setStatus("Архив очищен");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка очистки");
+      }
+    };
+
+    window.setRevisionTotal = async function(pointId) {
+      if (!hasPointAccess(pointId)) return;
+      const amount = parseInputValue("revisionAmount_" + pointId);
+
+      try {
+        setStatus("Сохранение...");
+        await update(ref(db, `cash-app/revision/${pointId}`), {
+          total: amount
+        });
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка");
+      }
+    };
+
+    window.clearRevisionTotal = async function(pointId) {
+      if (!hasPointAccess(pointId)) return;
+      try {
+        setStatus("Сохранение...");
+        await update(ref(db, `cash-app/revision/${pointId}`), {
+          total: 0
+        });
+        const input = document.getElementById("revisionAmount_" + pointId);
+        if (input) input.value = "";
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка");
+      }
+    };
+
+    window.addEmployee = async function(pointId) {
+      if (!hasPointAccess(pointId)) return;
+      const input = document.getElementById("employeeName_" + pointId);
+      const name = input?.value.trim();
+
+      if (!name) {
+        alert("Введите имя сотрудника");
+        return;
+      }
+
+      try {
+        setStatus("Сохранение...");
+        await set(push(ref(db, `cash-app/revision/${pointId}/employees`)), {
+          name,
+          assigned: 0,
+          remaining: 0,
+          createdAt: Date.now()
+        });
+        input.value = "";
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка");
+      }
+    };
+
+    window.deleteEmployee = async function(pointId, employeeId) {
+      if (!hasPointAccess(pointId)) return;
+      const ok = confirm("Удалить сотрудника?");
+      if (!ok) return;
+
+      try {
+        setStatus("Удаление...");
+        await remove(ref(db, `cash-app/revision/${pointId}/employees/${employeeId}`));
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка");
+      }
+    };
+
+    window.clearEmployees = async function(pointId) {
+      if (!hasPointAccess(pointId)) return;
+      const ok = confirm("Удалить всех сотрудников этой точки?");
+      if (!ok) return;
+
+      try {
+        setStatus("Удаление...");
+        await remove(ref(db, `cash-app/revision/${pointId}/employees`));
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка");
+      }
+    };
+
+    window.splitRevision = async function(pointId) {
+      if (!hasPointAccess(pointId)) return;
+      const point = getRevisionPointData(pointId);
+      const employees = getEmployeeArray(pointId);
+
+      if (!employees.length) {
+        alert("Сначала добавьте сотрудников");
+        return;
+      }
+
+      const total = Number(point.total || 0);
+      if (total <= 0) {
+        alert("Сначала укажите сумму ревизии больше 0");
+        return;
+      }
+
+      const share = total / employees.length;
+      const updatesObj = {};
+
+      employees.forEach(emp => {
+        updatesObj[`cash-app/revision/${pointId}/employees/${emp.id}/assigned`] = share;
+        updatesObj[`cash-app/revision/${pointId}/employees/${emp.id}/remaining`] = share;
+      });
+
+      try {
+        setStatus("Распределение...");
+        await update(ref(db), updatesObj);
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка");
+      }
+    };
+
+    window.deductFromEmployee = async function(pointId, employeeId) {
+      if (!hasPointAccess(pointId)) return;
+      const inputId = `deduct_${pointId}_${employeeId}`;
+      const amount = parseInputValue(inputId);
+
+      if (amount <= 0) {
+        alert("Введите сумму больше 0");
+        return;
+      }
+
+      const point = getRevisionPointData(pointId);
+      const employee = point.employees?.[employeeId];
+      if (!employee) return;
+
+      const currentRemaining = Number(employee.remaining || 0);
+      const newRemaining = Math.max(0, currentRemaining - amount);
+
+      try {
+        setStatus("Сохранение...");
+        await update(ref(db, `cash-app/revision/${pointId}/employees/${employeeId}`), {
+          remaining: newRemaining
+        });
+        const input = document.getElementById(inputId);
+        if (input) input.value = "";
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка");
+      }
+    };
+
+    window.clearAdminForm = function() {
+      document.getElementById("newPointName").value = "";
+      document.getElementById("newManagerName").value = "";
+      document.getElementById("newManagerEmail").value = "";
+      document.getElementById("newManagerPassword").value = "";
+    };
+
+    window.clearReplaceManagerForm = function(pointId) {
+      const nameEl = document.getElementById(`replaceName_${pointId}`);
+      const emailEl = document.getElementById(`replaceEmail_${pointId}`);
+      const passEl = document.getElementById(`replacePassword_${pointId}`);
+
+      if (nameEl) nameEl.value = "";
+      if (emailEl) emailEl.value = "";
+      if (passEl) passEl.value = "";
+    };
+
+    async function createManagerWithSecondaryApp(email, password) {
+      const secondaryName = "secondary-" + Date.now();
+      const secondaryApp = initializeApp(firebaseConfig, secondaryName);
+      const secondaryAuth = getAuth(secondaryApp);
+
+      try {
+        const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+        return cred.user;
+      } finally {
+        try { await signOut(secondaryAuth); } catch {}
+        try { await deleteApp(secondaryApp); } catch {}
+      }
+    }
+
+    window.replaceManager = async function(pointId) {
+      if (!isAdmin()) return;
+
+      const nameEl = document.getElementById(`replaceName_${pointId}`);
+      const emailEl = document.getElementById(`replaceEmail_${pointId}`);
+      const passEl = document.getElementById(`replacePassword_${pointId}`);
+
+      const name = nameEl?.value.trim() || "";
+      const email = emailEl?.value.trim() || "";
+      const password = passEl?.value.trim() || "";
+
+      if (!name || !email || !password) {
+        alert("Заполните все поля нового менеджера");
+        return;
+      }
+
+      if (password.length < 6) {
+        alert("Пароль должен быть минимум 6 символов");
+        return;
+      }
+
+      const pointInfo = pointsData?.[pointId] || {};
+      const oldUid = pointInfo.managerUid || null;
+      const pointName = pointInfo.name || "точка";
+
+      const ok = confirm(`Заменить менеджера у точки "${pointName}"?`);
+      if (!ok) return;
+
+      try {
+        setStatus("Создание нового менеджера...");
+
+        const newUser = await createManagerWithSecondaryApp(email, password);
+
+        await set(ref(db, `cash-app/users/${newUser.uid}`), {
+          email,
+          name,
+          role: "manager",
+          pointId
+        });
+
+        await update(ref(db, `cash-app/points/${pointId}`), {
+          managerUid: newUser.uid,
+          managerEmail: email
+        });
+
+        if (oldUid) {
+          const oldUserSnap = await get(ref(db, `cash-app/users/${oldUid}`));
+          const oldUserData = oldUserSnap.val();
+
+          if (oldUserData) {
+            await update(ref(db, `cash-app/users/${oldUid}`), {
+              pointId: null
+            });
+          }
+        }
+
+        clearReplaceManagerForm(pointId);
+        setStatus("Менеджер заменён");
+        alert("Новый менеджер успешно назначен");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка замены менеджера");
+      }
+    };
+
+    window.createPointAndManager = async function() {
+      if (!isAdmin()) return;
+
+      const pointName = document.getElementById("newPointName").value.trim();
+      const managerName = document.getElementById("newManagerName").value.trim();
+      const managerEmail = document.getElementById("newManagerEmail").value.trim();
+      const managerPassword = document.getElementById("newManagerPassword").value.trim();
+
+      if (!pointName || !managerName || !managerEmail || !managerPassword) {
+        alert("Заполните все поля");
+        return;
+      }
+
+      if (managerPassword.length < 6) {
+        alert("Пароль должен быть минимум 6 символов");
+        return;
+      }
+
+      try {
+        setStatus("Создание точки...");
+        const newPointRef = push(ref(db, "cash-app/points"));
+        const pointId = newPointRef.key;
+
+        const managerUser = await createManagerWithSecondaryApp(managerEmail, managerPassword);
+
+        await set(newPointRef, {
+          name: pointName,
+          createdAt: Date.now(),
+          managerUid: managerUser.uid,
+          managerEmail
+        });
+
+        await set(ref(db, `cash-app/users/${managerUser.uid}`), {
+          email: managerEmail,
+          name: managerName,
+          role: "manager",
+          pointId
+        });
+
+        await update(ref(db, `cash-app/revision/${pointId}`), {
+          total: 0
+        });
+
+        clearAdminForm();
+        adminPanelOpen = false;
+        updateAdminPanelState();
+        setStatus("Точка создана");
+        alert("Точка и менеджер созданы");
+      } catch (error) {
+        console.error(error);
+        alert("Ошибка: " + error.message);
+        setStatus("Ошибка создания");
+      }
+    };
+
+    window.login = async function() {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      try {
+        loginError.textContent = "";
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        console.error(error);
+        loginError.textContent = error.message;
+      }
+    };
+
+    window.logout = async function() {
+      await signOut(auth);
+    };
+
+    emailInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") login();
+    });
+
+    passwordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") login();
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        currentProfile = null;
+        loginScreen.classList.remove("hidden");
+        appScreen.classList.add("hidden");
+        return;
+      }
+
+      try {
+        setStatus("Загрузка...");
+        const snap = await get(ref(db, `cash-app/users/${user.uid}`));
+        const profile = snap.val();
+
+        if (!profile) {
+          alert("Пользователь есть в Authentication, но не найден в базе cash-app/users");
+          await signOut(auth);
+          return;
+        }
+
+        currentUser = user;
+        currentProfile = {
+          uid: user.uid,
+          email: user.email,
+          role: profile.role,
+          pointId: profile.pointId || null,
+          name: profile.name || ""
+        };
+
+        loginScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+
+        updateHeaderInfo();
+        buildCashUI();
+        buildRevisionUI();
+        renderAdminData();
+        bindPointsListener();
+        bindMoneyListener();
+        bindRevisionListener();
+        setStatus("Синхронизировано");
+      } catch (error) {
+        console.error(error);
+        loginError.textContent = error.message;
+        setStatus("Ошибка");
+      }
+    });
+  </script>
+</body>
+</html>
