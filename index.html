@@ -910,6 +910,66 @@
       }
     }
   </style>
+  <style>
+    #adminSection { --boris-accent:#55e5b0; }
+    .boris-heading { display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 22px; }
+    .boris-eyebrow { color:#55e5b0;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:8px; }
+    .boris-heading h2 { font-size:28px;letter-spacing:-.8px;margin:0 0 7px; }
+    .boris-heading p { margin:0;color:#9dacc1;font-size:14px;line-height:1.5; }
+    .boris-badge { border:1px solid #55e5b040;border-radius:30px;padding:10px 14px;color:#9af0cc;background:#55e5b00c;font-size:12px;white-space:nowrap; }
+    .boris-points { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:22px; }
+    .boris-point { appearance:none;min-width:0;text-align:left;cursor:pointer;padding:17px 18px;border:1px solid #ffffff16;border-radius:16px;background:#131f30;color:#a8b8cc;transition:background .15s,border-color .15s,transform .15s; }
+    .boris-point:hover { border-color:#55e5b070;background:#172c35;transform:translateY(-2px); }
+    .boris-point[aria-pressed="true"] { background:linear-gradient(120deg,#153c38,#142b39);border-color:#55e5b0;box-shadow:inset 0 0 0 1px #55e5b01c; }
+    .boris-point:focus-visible { outline:3px solid #92f5d1;outline-offset:3px; }
+    .boris-point-top { display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700; }
+    .boris-point-name { overflow-wrap:anywhere; }
+    .boris-point-dot { flex-shrink:0;width:7px;height:7px;border-radius:50%;background:#56667a; }
+    .boris-point[aria-pressed="true"] .boris-point-dot { background:#55e5b0;box-shadow:0 0 10px #55e5b055; }
+    .boris-point strong { display:block;font-size:22px;letter-spacing:-.5px;margin-top:13px;color:#f1f7fb;overflow-wrap:anywhere; }
+    .boris-point small { display:block;margin-top:5px;font-size:11px;color:#8698ae; }
+    .boris-point.boris-legacy { background:#ffffff03;border-style:dashed; }
+    #adminSection > .grid { grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:16px;align-items:start; }
+    #adminSection > .grid > div { display:contents; }
+    #adminSection .boris-form { grid-column:1;grid-row:1;border-radius:20px;background:#152133;padding:24px;border-color:#ffffff14;box-shadow:none; }
+    #adminSection .boris-history { grid-column:2;grid-row:1 / span 3;margin-top:0!important;border-radius:20px;background:#111c2c;padding:24px;border-color:#ffffff14;box-shadow:none; }
+    #adminSection .point-head { margin-bottom:6px; }
+    #adminSection .point-name { font-size:20px;overflow-wrap:anywhere; }
+    #borisPointNote { font-size:12px;line-height:1.6;color:#92a5bc;margin:0 0 22px; }
+    #adminSection .field label { color:#a7b6c9;font-size:12px;letter-spacing:.2px; }
+    #adminSection input { border-radius:12px;background:#0b1626;border-color:#ffffff15;font-size:16px; }
+    #adminSection input:focus { border-color:#55e5b0;box-shadow:0 0 0 3px #55e5b010; }
+    #adminSection .sign-toggle { border-radius:12px; }
+    #adminSection .btn { border-radius:12px;font-size:14px;height:48px; }
+    #adminSection .btn-save { background:#39d89b;color:#082b23; }
+    #adminSection .btn-clear { background:#ffffff06;border:1px solid #ffffff1f;color:#b7c5d8; }
+    #adminSection .btn-dark { background:transparent;border:1px solid #ffffff14;color:#a5b6cb;font-size:12px; }
+    #adminSection .total-box { background:linear-gradient(125deg,#193e3c,#172e3d);border:1px solid #55e5b02b;border-radius:14px;padding:20px;margin-top:20px; }
+    #adminSection .total-label { color:#a2d3c6;font-size:12px; }
+    #adminSection .total-value { font-size:36px;letter-spacing:-1px;color:#d6ffed;overflow-wrap:anywhere; }
+    #adminSection .mini-card { grid-column:1;margin:0;padding:17px 22px;border-radius:14px;background:#111c2c;border-color:#ffffff12;box-shadow:none; }
+    #adminSection .mini-title { font-size:11px;color:#8fa2bb; }
+    #adminSection .mini-value { font-size:23px; }
+    #adminSection .archive-title { font-size:19px; }
+    #adminSection .archive-list { max-height:640px;padding-right:5px;scrollbar-width:thin;scrollbar-color:#3a516b transparent; }
+    #adminSection .archive-item { border:0;border-bottom:1px solid #ffffff10;background:transparent;border-radius:0;padding:17px 0;margin:0; }
+    #adminSection .archive-time { color:#778ca8;font-size:11px; }
+    #adminSection .archive-sum { font-size:23px;letter-spacing:-.5px; }
+    #adminSection .archive-sum.plus { color:#79ecc0; }
+    #adminSection .archive-delete { background:#ee596710;border:1px solid #ee596726;color:#ed929b;border-radius:9px;font-size:11px;padding:9px 11px; }
+    #adminSection .danger-btn { background:transparent;color:#b98691;border:1px solid #ad627633;border-radius:10px;font-size:12px; }
+    #adminSection .archive-empty { font-size:13px;line-height:1.7; }
+    @media(max-width:1050px) {
+      #adminSection > .grid { grid-template-columns:minmax(0,1fr); }
+      #adminSection .boris-form,#adminSection .boris-history,#adminSection .mini-card { grid-column:1;grid-row:auto; }
+      #adminSection .boris-history { order:4; }
+    }
+    @media(max-width:540px) {
+      .boris-heading { align-items:flex-start; }.boris-heading h2 { font-size:24px; }.boris-badge { display:none; }
+      .boris-points { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }.boris-point { padding:13px; }.boris-point strong { font-size:18px; }
+      #adminSection .boris-form,#adminSection .boris-history { padding:18px; }#adminSection .total-value { font-size:30px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -1008,12 +1068,18 @@
         </div>
 
         <div id="adminSection" class="section-screen">
+          <div class="boris-heading">
+            <div><div class="boris-eyebrow">Учёт отложенных средств</div><h2>Админ · Борис</h2><p>Все взносы и остатки — по каждой точке.</p></div>
+            <span class="boris-badge">Контроль средств</span>
+          </div>
+          <div id="borisPointCards" class="boris-points" role="group" aria-label="Выбор точки"></div>
           <div class="grid">
             <div>
-              <div class="card">
+              <div class="card boris-form">
                 <div class="point-head">
-                  <h2 class="point-name">Админ</h2>
+                  <h2 class="point-name" id="borisFormTitle">Новая операция</h2>
                 </div>
+                <div id="borisPointNote"></div>
 
                 <div class="field">
                   <label for="adminMoneyInput">Сумма</label>
@@ -1079,14 +1145,14 @@
                 </div>
 
                 <div class="total-box">
-                  <div class="total-label">Итог Админ</div>
+                  <div class="total-label">Остаток выбранной точки</div>
                   <div class="total-value" id="adminCashTotal">0 ₸</div>
                 </div>
               </div>
 
-              <div class="card" style="margin-top:18px;">
+              <div class="card boris-history" style="margin-top:18px;">
                 <div class="archive-title-row">
-                  <div class="archive-title">Архив Админ</div>
+                  <div class="archive-title">История операций</div>
                 </div>
 
                 <div class="archive-list" id="adminArchiveList">
@@ -1094,7 +1160,7 @@
                 </div>
 
                 <div class="danger-row">
-                  <button class="danger-btn" onclick="clearAdminArchive()">Очистить архив Админ</button>
+                  <button class="danger-btn" onclick="clearAdminArchive()">Очистить историю этой точки</button>
                 </div>
               </div>
             </div>
@@ -1180,6 +1246,39 @@
     const db = getDatabase(app);
 
     const ADMIN_POINT_ID = "admin-point";
+    const BORIS_LEGACY = '__legacy__';
+    let borisPointId = null;
+    const escapeBorisText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function borisPoints() {
+      if (!currentProfile) return [];
+      if (!isAdmin()) return currentProfile.pointId && pointsData[currentProfile.pointId] ? [currentProfile.pointId] : [];
+      const ids = Object.keys(pointsData);
+      for (const entry of Object.values(moneyData[ADMIN_POINT_ID] || {})) {
+        if (entry.pointId && entry.pointId !== ADMIN_POINT_ID && !ids.includes(entry.pointId)) ids.push(entry.pointId);
+      }
+      return ids;
+    }
+    function resolveBorisPoint() {
+      const ids = borisPoints();
+      if (!isAdmin()) borisPointId = ids[0] || null;
+      else if (borisPointId !== BORIS_LEGACY && !ids.includes(borisPointId)) borisPointId = ids[0] || BORIS_LEGACY;
+      return borisPointId;
+    }
+    function borisEntries(pointId = resolveBorisPoint()) {
+      if (!currentProfile || !pointId || (!isAdmin() && pointId !== currentProfile.pointId)) return {};
+      return Object.fromEntries(Object.entries(moneyData[ADMIN_POINT_ID] || {}).filter(([,entry]) =>
+        pointId === BORIS_LEGACY ? (!entry.pointId || entry.pointId === ADMIN_POINT_ID) : entry.pointId === pointId));
+    }
+    function borisPointName(id) {
+      if (id === BORIS_LEGACY) return 'Старый общий архив';
+      return pointsData[id]?.name || Object.values(moneyData[ADMIN_POINT_ID] || {}).find(e=>e.pointId===id)?.pointName || 'Удалённая точка';
+    }
+    window.selectBorisPoint = function(id) {
+      if (!isAdmin() || (id !== BORIS_LEGACY && !borisPoints().includes(id))) return;
+      borisPointId = id;
+      clearAdminMoneyInput();
+      renderAdminData();
+    };
 
     let currentUser = null;
     let currentProfile = null;
@@ -1287,7 +1386,8 @@
     }
 
     function canEditAdminSection() {
-      return !!currentProfile;
+      const id = resolveBorisPoint();
+      return !!currentProfile && !!id && id !== BORIS_LEGACY && !!pointsData[id] && (isAdmin() || currentProfile.pointId === id);
     }
 
     function visiblePointIds() {
@@ -1307,8 +1407,8 @@
       return selectedMonths[pointId];
     }
 
-    function getPointMonthStats(pointId, monthKey) {
-      const pointEntriesObj = moneyData?.[pointId] || {};
+    function getPointMonthStats(pointId, monthKey, scopedEntries = null) {
+      const pointEntriesObj = scopedEntries || moneyData?.[pointId] || {};
       const entries = Object.values(pointEntriesObj);
       const [targetYear, targetMonth] = (monthKey || getDefaultMonthKey()).split("-").map(Number);
 
@@ -1813,6 +1913,18 @@
     }
 
     function renderAdminData() {
+      const selectedPoint = resolveBorisPoint();
+      const ids = borisPoints();
+      if (isAdmin()) ids.push(BORIS_LEGACY);
+      document.getElementById('borisPointCards').innerHTML = ids.length ? ids.map(id=>{
+        const entries = Object.values(borisEntries(id));
+        const total = entries.reduce((sum,entry)=>sum+Number(entry.amount || 0),0);
+        return `<button type="button" class="boris-point ${id===BORIS_LEGACY?'boris-legacy':''}" aria-pressed="${id===selectedPoint}" data-point="${escapeBorisText(id)}" onclick="selectBorisPoint(this.dataset.point)"><span class="boris-point-top"><span class="boris-point-name">${escapeBorisText(borisPointName(id))}</span><span class="boris-point-dot" aria-hidden="true"></span></span><strong>${formatMoney(total)}</strong><small>${id===BORIS_LEGACY?'Без привязки к точкам':'Операций: '+entries.length}</small></button>`;
+      }).join('') : '<div class="archive-empty">Нет назначенной точки</div>';
+      document.getElementById('borisFormTitle').textContent = selectedPoint === BORIS_LEGACY ? 'Общий архив' : selectedPoint ? borisPointName(selectedPoint) : 'Новая операция';
+      document.getElementById('borisPointNote').textContent = selectedPoint === BORIS_LEGACY
+        ? 'Старые общие записи без привязки к точке. Только просмотр; суммы не распределялись автоматически.'
+        : selectedPoint ? 'Внесите или заберите средства. Операция сохранится для этой точки.' : 'Для внесения сумм администратор должен назначить вам точку.';
       const input = document.getElementById("adminMoneyInput");
       if (input && !input.dataset.bound) {
         input.addEventListener("input", () => {
@@ -1875,7 +1987,7 @@
         adminDangerBtn.style.display = adminCanEdit ? "" : "none";
       }
 
-      const pointEntriesObj = moneyData?.[ADMIN_POINT_ID] || {};
+      const pointEntriesObj = borisEntries(selectedPoint);
       const entries = Object.entries(pointEntriesObj)
         .map(([id, value]) => ({ id, ...value }))
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -1898,7 +2010,7 @@
           : "—";
       }
 
-      const stats = getPointMonthStats(ADMIN_POINT_ID, adminSelectedMonth);
+      const stats = getPointMonthStats(ADMIN_POINT_ID, adminSelectedMonth, pointEntriesObj);
 
       const monthIncomeEl = document.getElementById("adminMonthIncome");
       const monthExpenseEl = document.getElementById("adminMonthExpense");
@@ -1961,7 +2073,8 @@
                 <div class="archive-middle">
                   <div>
                     <div class="archive-sum ${amountClass}">${formatMoney(entry.amount)}</div>
-                    ${commentText ? `<div class="note" style="margin-top:6px;">Комментарий: ${commentText}</div>` : ""}
+                    ${entry.createdByName || entry.createdByEmail ? `<div class="note">Внёс: ${escapeBorisText(entry.createdByName || entry.createdByEmail)}</div>` : ""}
+                    ${commentText ? `<div class="note" style="margin-top:6px;">Комментарий: ${escapeBorisText(commentText)}</div>` : ""}
                   </div>
 ${adminCanEdit ? `<button class="archive-delete" onclick="deleteAdminMoneyEntry('${entry.id}')">Удалить</button>` : ""}
                 </div>
@@ -2077,6 +2190,7 @@ ${adminCanEdit ? `<button class="archive-delete" onclick="deleteAdminMoneyEntry(
         buildCashUI();
         buildRevisionUI();
         updateHeaderInfo();
+        renderAdminData();
       }, (error) => {
         console.error(error);
         setStatus("Ошибка точек");
@@ -2313,6 +2427,7 @@ ${adminCanEdit ? `<button class="archive-delete" onclick="deleteAdminMoneyEntry(
 
     window.saveAdminMoney = async function() {
       if (!canEditAdminSection()) return;
+      const targetPoint = resolveBorisPoint();
       const input = document.getElementById("adminMoneyInput");
       const commentInput = document.getElementById("adminCommentInput");
       const amountRaw = Number(normalizeNumberString(input?.value || "")) || 0;
@@ -2330,7 +2445,11 @@ ${adminCanEdit ? `<button class="archive-delete" onclick="deleteAdminMoneyEntry(
       try {
         setStatus("Сохранение...");
         await set(push(ref(db, `cash-app/money/${ADMIN_POINT_ID}`)), {
-          pointId: ADMIN_POINT_ID,
+          pointId: targetPoint,
+          pointName: borisPointName(targetPoint),
+          createdByUid: currentUser.uid,
+          createdByName: currentProfile.name || currentUser.email,
+          createdByEmail: currentUser.email,
           amount,
           comment,
           timestamp: now,
@@ -2354,6 +2473,7 @@ ${adminCanEdit ? `<button class="archive-delete" onclick="deleteAdminMoneyEntry(
 
     window.deleteAdminMoneyEntry = async function(entryId) {
       if (!canEditAdminSection()) return;
+      if (!Object.prototype.hasOwnProperty.call(borisEntries(), entryId)) return;
       try {
         setStatus("Удаление...");
         await remove(ref(db, `cash-app/money/${ADMIN_POINT_ID}/${entryId}`));
@@ -2368,12 +2488,14 @@ ${adminCanEdit ? `<button class="archive-delete" onclick="deleteAdminMoneyEntry(
 
     window.clearAdminArchive = async function() {
       if (!canEditAdminSection()) return;
-      const ok = confirm("Очистить архив Админ?");
+      const selectedPoint = resolveBorisPoint();
+      const entryIds = Object.keys(borisEntries(selectedPoint));
+      const ok = confirm('Очистить архив «Админ (Борис)» только для точки «' + borisPointName(selectedPoint) + '»?');
       if (!ok) return;
 
       try {
         setStatus("Очистка...");
-        await remove(ref(db, `cash-app/money/${ADMIN_POINT_ID}`));
+        if (entryIds.length) await update(ref(db, `cash-app/money/${ADMIN_POINT_ID}`), Object.fromEntries(entryIds.map(id=>[id,null])));
         renderAdminData();
         setStatus("Архив очищен");
       } catch (error) {
@@ -2722,6 +2844,8 @@ ${adminCanEdit ? `<button class="archive-delete" onclick="deleteAdminMoneyEntry(
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        borisPointId = null;
+        clearAdminMoneyInput();
         currentUser = null;
         currentProfile = null;
         loginScreen.classList.remove("hidden");
